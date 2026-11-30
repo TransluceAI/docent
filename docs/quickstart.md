@@ -337,7 +337,7 @@ Now we're ready to ingest some logs! There are three end-to-end examples below; 
                 AgentRun(
                     transcripts=[
                         Transcript(
-                            messages=[parse_chat_message(m.model_dump()) for m in s.messages]
+                            messages=[parse_chat_message(m.model_dump(exclude_none=True)) for m in s.messages]
                         )
                     ],
                     metadata=metadata,

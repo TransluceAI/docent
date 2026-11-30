@@ -88,7 +88,7 @@ def load_inspect_log(log: EvalLog) -> list[AgentRun]:
             AgentRun(
                 transcripts=[
                     Transcript(
-                        messages=[parse_chat_message(m.model_dump()) for m in s.messages],
+                        messages=[parse_chat_message(m.model_dump(exclude_none=True)) for m in s.messages],
                         metadata={},
                     )
                 ],
