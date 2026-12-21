@@ -29,6 +29,13 @@ dependencies = [
     "opentelemetry-instrumentation-threading>=0.55b1",
 ]
 
+[tool.uv]
+# See the matching setting in the root pyproject.toml. soupsieve>=4.0 (the
+# GHSA-mmhr-3c5m-f64f fix) requires Python>=3.11.5, so the dev lockfile only
+# targets 3.11.5+. This does not change the published requires-python: SDK users
+# on 3.11.0-3.11.4 can still install, and pip resolves soupsieve 2.x for them.
+environments = ["python_full_version >= '3.11.5'"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

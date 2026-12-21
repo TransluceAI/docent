@@ -82,6 +82,14 @@ docent_core = "docent_core.cli:app"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.uv]
+# soupsieve (transitive via beautifulsoup4) only fixes GHSA-mmhr-3c5m-f64f in
+# 4.0, and every release since 3.0.2 requires Python>=3.11.5. uv refuses to lock
+# a package that does not cover the whole requires-python range, so restrict the
+# *lockfile* to 3.11.5+ rather than narrowing requires-python. `uv sync` on
+# 3.11.0-3.11.4 will now error out. Keep in sync with docent/pyproject.toml.
+environments = ["python_full_version >= '3.11.5'"]
+
 [tool.uv.sources]
 docent-python = { path = "docent", editable = true }
 
