@@ -444,7 +444,9 @@ async def update_judge_run_label(
     _: None = Depends(require_collection_permission(Permission.WRITE)),
 ):
     """Update a label for a judge result."""
-    success = await rubric_svc.update_judge_run_label(request.agent_run_id, request.label)
+    success = await rubric_svc.update_judge_run_label(
+        rubric_id, request.agent_run_id, request.label
+    )
     if not success:
         raise HTTPException(status_code=400, detail="Invalid JSON format in label")
     return {"message": "Label updated successfully"}
@@ -470,7 +472,7 @@ async def get_judge_run_label(
     _: None = Depends(require_collection_permission(Permission.READ)),
 ) -> JudgeRunLabel | None:
     """Get a specific label for a judge result."""
-    return await rubric_svc.get_judge_run_label(agent_run_id)
+    return await rubric_svc.get_judge_run_label(rubric_id, agent_run_id)
 
 
 @rubric_router.delete("/{collection_id}/rubric/{rubric_id}/label")
@@ -482,7 +484,7 @@ async def delete_judge_run_label(
     _: None = Depends(require_collection_permission(Permission.WRITE)),
 ):
     """Delete a label from a judge result."""
-    await rubric_svc.delete_judge_run_label(request.agent_run_id)
+    await rubric_svc.delete_judge_run_label(rubric_id, request.agent_run_id)
     return {"message": "Label deleted successfully"}
 
 
