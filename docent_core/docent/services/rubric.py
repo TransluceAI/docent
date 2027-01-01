@@ -756,11 +756,16 @@ class RubricService:
         self.session.add(SQLAJudgeRunLabel.from_pydantic(new_label))
         return True
 
-    async def update_judge_run_label(self, agent_run_id: str, label: dict[str, Any]) -> bool:
+    async def update_judge_run_label(
+        self, rubric_id: str, agent_run_id: str, label: dict[str, Any]
+    ) -> bool:
         """Update a run label for a judge result."""
         await self.session.execute(
             update(SQLAJudgeRunLabel)
-            .where(SQLAJudgeRunLabel.agent_run_id == agent_run_id)
+            .where(
+                SQLAJudgeRunLabel.rubric_id == rubric_id,
+                SQLAJudgeRunLabel.agent_run_id == agent_run_id,
+            )
             .values(label=label)
         )
         return True
@@ -791,10 +796,13 @@ class RubricService:
             delete(SQLAJudgeRunLabel).where(SQLAJudgeRunLabel.rubric_id == rubric_id)
         )
 
-    async def get_judge_run_label(self, agent_run_id: str) -> JudgeRunLabel | None:
+    async def get_judge_run_label(self, rubric_id: str, agent_run_id: str) -> JudgeRunLabel | None:
         """Get a run label for a judge result."""
         result = await self.session.execute(
-            select(SQLAJudgeRunLabel).where(SQLAJudgeRunLabel.agent_run_id == agent_run_id)
+            select(SQLAJudgeRunLabel).where(
+                SQLAJudgeRunLabel.rubric_id == rubric_id,
+                SQLAJudgeRunLabel.agent_run_id == agent_run_id,
+            )
         )
 
         result_label = result.scalar_one_or_none()
@@ -824,15 +832,14 @@ class RubricService:
         rows = result.all()
         return [(row[0].to_pydantic(), row[1].to_pydantic()) for row in rows]
 
-    async def delete_judge_run_label(self, agent_run_id: str):
+    async def delete_judge_run_label(self, rubric_id: str, agent_run_id: str):
         """Delete a judge run label from a judge result."""
-        # We only need agent_run_id since there's one label per agent run
-        result = await self.session.execute(
-            select(SQLAJudgeRunLabel).where(SQLAJudgeRunLabel.agent_run_id == agent_run_id)
+        await self.session.execute(
+            delete(SQLAJudgeRunLabel).where(
+                SQLAJudgeRunLabel.rubric_id == rubric_id,
+                SQLAJudgeRunLabel.agent_run_id == agent_run_id,
+            )
         )
-        label_to_delete = result.scalar_one_or_none()
-        if label_to_delete:
-            await self.session.delete(label_to_delete)
 
     async def copy_rubric_to_collection(
         self, source_rubric_id: str, target_collection_id: str

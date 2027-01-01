@@ -560,7 +560,9 @@ class ChatService:
                             label_dict = tc.arguments.get("label", {})
 
                             agent_run_id = agent_run.id
-                            existing = await self.rubric_svc.get_judge_run_label(agent_run_id)
+                            existing = await self.rubric_svc.get_judge_run_label(
+                                rubric.id, agent_run_id
+                            )
 
                             # Create a new label if it doesn't exist, else update the existing one
                             if existing is None:
@@ -574,7 +576,9 @@ class ChatService:
                             else:
                                 merged = dict(existing.label)
                                 merged.update(label_dict)
-                                await self.rubric_svc.update_judge_run_label(agent_run_id, merged)
+                                await self.rubric_svc.update_judge_run_label(
+                                    rubric.id, agent_run_id, merged
+                                )
 
                             raw_messages.append(tool_result_msg)
                         else:
