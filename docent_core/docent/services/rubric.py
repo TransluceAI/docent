@@ -653,13 +653,7 @@ class RubricService:
 
         # Construct inputs to the clustering function, filtering out assigned pairs
         pairs_to_assign = [
-            (jr.id, jr.output, sc.centroid)
-            for jr in judge_results
-            for sc in sqla_centroids
-            if (jr.id, sc.id) not in assigned_pairs and sc.result_type == jr.result_type
-        ]
-        result_types = [
-            jr.result_type
+            (jr.id, jr.output, sc.id, sc.centroid, jr.result_type)
             for jr in judge_results
             for sc in sqla_centroids
             if (jr.id, sc.id) not in assigned_pairs and sc.result_type == jr.result_type
@@ -671,14 +665,16 @@ class RubricService:
         logger.info(
             f"Assigning {len(pairs_to_assign)} pairs out of {len(judge_results) * len(sqla_centroids)} total"
         )
-        result_ids_to_assign, results_to_assign, centroids_to_assign = cast(
-            tuple[list[str], list[str], list[str]], zip(*pairs_to_assign)
+        (
+            result_ids_to_assign,
+            results_to_assign,
+            centroid_ids_to_assign,
+            centroids_to_assign,
+            result_types,
+        ) = cast(
+            tuple[list[str], list[str], list[str], list[str], list[ResultType]],
+            zip(*pairs_to_assign),
         )
-
-        # We need to map the centroid to the id for the assignment
-        centroid_to_id = {
-            sqla_centroid.centroid: sqla_centroid.id for sqla_centroid in sqla_centroids
-        }
 
         async with BatchedWriter(self.session_cm_factory) as writer:
 
@@ -689,7 +685,7 @@ class RubricService:
                 judge_result_cluster = SQLAJudgeResultCentroid(
                     id=str(uuid4()),
                     judge_result_id=result_ids_to_assign[batch_index],
-                    centroid_id=centroid_to_id[centroids_to_assign[batch_index]],
+                    centroid_id=centroid_ids_to_assign[batch_index],
                     decision=assignment[0],
                     reason=assignment[1],
                     result_type=result_types[batch_index],
